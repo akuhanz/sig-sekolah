@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Enums\Role;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 
 
@@ -48,6 +49,13 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return $this->role?->label() ?? Role::Sekolah->label();
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => $value === null ? null : mb_strtolower(trim($value)),
+        );
     }
 
     /**

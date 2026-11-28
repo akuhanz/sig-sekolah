@@ -19,7 +19,9 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-       if (Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
+
+        if (Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'));

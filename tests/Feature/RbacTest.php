@@ -182,4 +182,43 @@ class RbacTest extends TestCase
         $this->assertEquals(-3.4, $a->fresh()->latitude);
     }
 
+    public function test_login_tidak_peka_huruf_besar_kecil_pada_email(): void
+    {
+        $u = $this->user('dinas');
+
+        $this->post('/login', [
+            'email' => strtoupper($u->email),
+            'password' => 'password',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($u);
+    }
+
+    public function test_email_disimpan_dalam_huruf_kecil(): void
+    {
+        $sekolah = $this->sekolah('11111111');
+
+        $this->actingAs($this->user('admin'))->post('/admin/users', [
+            'name' => 'Operator', 'email' => 'Op.Campur@Uji.TEST',
+            'role' => 'sekolah', 'sekolah_id' => $sekolah->id,
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertRedirect('/admin/users');
+
+        $this->assertDatabaseHas('users', ['email' => 'op.campur@uji.test']);
+    }
+
+    public function test_email_ganda_beda_huruf_besar_kecil_ditolak(): void
+    {
+        $sekolah = $this->sekolah('11111111');
+        $this->user('sekolah', $sekolah)->update(['email' => 'op@uji.test']);
+
+        $this->actingAs($this->user('admin'))->post('/admin/users', [
+            'name' => 'Operator Dua', 'email' => 'OP@Uji.test',
+            'role' => 'sekolah', 'sekolah_id' => $sekolah->id,
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertSessionHasErrors('email');
+    }
+
 }

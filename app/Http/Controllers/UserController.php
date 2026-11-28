@@ -31,6 +31,8 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['email' => mb_strtolower(trim((string) $request->email))]);
+
         $data = $request->validate($this->rules($request));
 
         // BARU: checkbox "Akun aktif" diubah menjadi true/false
@@ -56,6 +58,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $request->merge(['email' => mb_strtolower(trim((string) $request->email))]);
+
         $data = $request->validate($this->rules($request, $user->id));
 
         // BARU: checkbox "Akun aktif" diubah menjadi true/false
